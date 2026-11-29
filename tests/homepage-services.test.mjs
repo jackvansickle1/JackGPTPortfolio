@@ -17,10 +17,10 @@ test("new projects have complete overview content and unique identity across reg
     assert.equal(serviceAccessLinks.filter(({ href }) => href === project.links[0].href).length, 1);
     assert.equal(serviceStatuses.filter(({ key }) => key === project.id).length, 1);
   }
-  assert.deepEqual(serviceStatuses.map(({ key }) => key), ["sports", "trade"]);
+  assert.deepEqual(serviceStatuses.map(({ key }) => key), ["trade"]);
 });
 
-test("Rally is public account-based demo discovery, while Trade and File Drop stay excluded", () => {
+test("Trade and File Drop stay excluded from public demos", () => {
   const links = [
     { href: "https://casino.jackgpt.org", accessTone: "public" },
     ...serviceAccessLinks,
@@ -28,18 +28,18 @@ test("Rally is public account-based demo discovery, while Trade and File Drop st
     { href: "https://market.jackgpt.org", accessTone: "featured" },
   ];
   assert.deepEqual(publicServices(links).map(({ href }) => href), [
-    "https://market.jackgpt.org", "https://sports.jackgpt.org", "https://casino.jackgpt.org",
+    "https://market.jackgpt.org", "https://casino.jackgpt.org",
   ]);
   assert.equal(serviceAccessLinks.find(({ href }) => href.includes("trade.")).accessTone, "private");
-  assert.match(serviceAccessLinks[0].note, /no real money, cash value, or prizes/);
+  assert.match(serviceAccessLinks[0].note, /Owner-only workspace/);
 });
 
-test("Rally and Trade are discoverable by domain and access terms in the right categories", () => {
-  assert.deepEqual(filterProjects(serviceProjects, "sports demo", "games").map(({ id }) => id), ["sports"]);
+test("Trade is discoverable by domain and access terms in the right categories", () => {
+  assert.deepEqual(filterProjects(serviceProjects, "sports demo", "games").map(({ id }) => id), []);
   assert.deepEqual(filterProjects(serviceProjects, "owner", "finance").map(({ id }) => id), ["trade"]);
   assert.deepEqual(filterProjects(serviceProjects, "trade.jackgpt.org", "all").map(({ id }) => id), ["trade"]);
   assert.deepEqual(filterProjects(serviceProjects, "trade", "all").map(({ id }) => id), ["trade"]);
-  assert.deepEqual(filterProjects(serviceProjects, "sports.jackgpt.org", "all").map(({ id }) => id), ["sports"]);
+  assert.deepEqual(filterProjects(serviceProjects, "sports.jackgpt.org", "all").map(({ id }) => id), []);
   assert.deepEqual(filterProjects(serviceProjects, "", "ai"), []);
 });
 
@@ -73,7 +73,7 @@ test("missing backend probes remain unknown and retain owner-only gate scope", (
 });
 
 test("verified status accepts only safe metrics and cannot relabel Trade public or expose data", () => {
-  const state = update(createStatusState(serviceStatuses), [checked("sports"), checked("trade", {
+  const state = update(createStatusState(serviceStatuses), [checked("trade", {
     name: "Public trading dashboard", accessMode: "Public", accessNote: "Everyone can enter",
     publicUrl: "https://untrusted.example", description: "Private portfolio details", accountId: "DO_NOT_RENDER",
   })]);
@@ -89,16 +89,17 @@ test("verified status accepts only safe metrics and cannot relabel Trade public 
 });
 
 test("a missing, stale or duplicate Trade check cannot retain a healthy appearance", () => {
-  const initial = createStatusState(serviceStatuses);
-  const good = update(initial, [checked("sports"), checked("trade")]);
-  for (const [services, expected] of [
-    [[checked("sports")], "unknown"],
-    [[checked("sports"), checked("trade"), checked("trade")], "unknown"],
-    [[checked("sports"), checked("trade", { checkedAt: new Date(now - STATUS_MAX_AGE_MS).toISOString() })], "stale"],
+  const otherStatus = { ...serviceStatuses[0], key: "other" };
+  const initial = createStatusState([...serviceStatuses, otherStatus]);
+  const good = update(initial, [checked("other"), checked("trade")]);
+  for (const [startingState, services, expected] of [
+    [good, [checked("other")], "unknown"],
+    [good, [checked("other"), checked("trade"), checked("trade")], "stale"],
+    [initial, [checked("other"), checked("trade", { checkedAt: new Date(now - STATUS_MAX_AGE_MS).toISOString() })], "stale"],
   ]) {
-    const state = update(expected === "stale" ? initial : good, services);
+    const state = update(startingState, services);
     const trade = state.liveStatuses.find(({ key }) => key === "trade");
-    assert.equal(trade.status, expected === "unknown" && services.length === 3 ? "stale" : expected);
+    assert.equal(trade.status, expected);
     assert.equal(trade.accessMode, "Private");
     assert.match(trade.accessNote, /private backend health is not assessed/);
   }

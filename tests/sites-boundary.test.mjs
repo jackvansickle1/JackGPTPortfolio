@@ -32,10 +32,9 @@ const runtime = new Miniflare({
 });
 after(async () => { await runtime.dispose(); assert.equal(outboundCalls, 0); });
 
-const SPORTS = '<!doctype html><html data-rally-authenticated="false"><head><title>Rally &mdash; Your game. Your call.</title></head><body><section id="auth-gate" aria-label="Rally account access"><noscript><p>Enable JavaScript to sign in to Rally.</p></noscript></section><div id="sports-app" hidden inert></div></body></html>';
 const TRADE = '<!doctype html><html><head><title>Sign in required</title></head><body><h1>Log in to access</h1><a href="/signin-with-chatgpt?return_to=%2F">Continue with ChatGPT</a></body></html>';
-const fixtures = { sports: SPORTS, trade: TRADE };
-const urls = { sports: "https://sports.jackgpt.org/", trade: "https://trade.jackgpt.org/" };
+const fixtures = { trade: TRADE };
+const urls = { trade: "https://trade.jackgpt.org/" };
 
 async function run(fixture) {
   const response = await runtime.dispatchFetch("http://sites-boundary.test/", { method: "POST", body: JSON.stringify(fixture) });
@@ -72,14 +71,13 @@ test("sites-boundary: exact Ops markers are parsed by the real Cloudflare HTMLRe
     assert.deepEqual(await run({ op: "match", key, body }), { matches: true });
     const { row } = await probe(key);
     assert.equal(row.status, "online");
-    assert.equal(row.httpStatus, key === "sports" ? 200 : 401);
+    assert.equal(row.httpStatus, 401);
     assert.match(row.description, /public endpoint reachable/);
   }
 });
 
-test("sites-boundary: required markers, locked shell, and exact status cannot be substituted", async () => {
+test("sites-boundary: required markers and exact status cannot be substituted", async () => {
   const markers = {
-    sports: ["Rally &mdash; Your game. Your call.", 'data-rally-authenticated="false"', 'id="auth-gate"', 'aria-label="Rally account access"', " hidden", " inert", "Enable JavaScript to sign in to Rally."],
     trade: ["Sign in required", "Log in to access", "Continue with ChatGPT", "return_to=%2F"],
   };
   for (const key of Object.keys(fixtures)) {
@@ -87,7 +85,7 @@ test("sites-boundary: required markers, locked shell, and exact status cannot be
       assert.equal((await probe(key, { body: fixtures[key].replace(marker, "PRIVATE_SENTINEL") })).row.status, "degraded", `${key}: ${marker}`);
     }
     for (const status of [200, 201, 204, 401, 403, 404, 429, 500, 503, 530]) {
-      if (status === (key === "sports" ? 200 : 401)) continue;
+      if (status === 401) continue;
       const result = await probe(key, { status });
       assert.equal(result.row.status, "degraded");
       assert.equal(result.reads, 0);
@@ -147,9 +145,6 @@ test("sites-boundary: content type, UTF-8, and decoded 64KiB cap fail closed", a
     assert.equal((await probe(key, { body: atLimit })).row.status, "online");
     assert.equal((await probe(key, { chunks: [[255, 254]] })).row.status, "degraded");
   }
-  const bytes = [...new TextEncoder().encode(SPORTS.replace("&mdash;", "\u2014"))];
-  const split = bytes.indexOf(226) + 1;
-  assert.equal((await probe("sports", { chunks: [bytes.slice(0, split), bytes.slice(split)] })).row.status, "online");
 });
 
 test("sites-boundary: full deadline aborts fetch, body, and validation hangs without leaks", async () => {
@@ -178,10 +173,10 @@ test("sites-boundary: arbitrary target keys cannot issue requests", async () => 
   assert.deepEqual(result.calls, []);
 });
 
-test("sites-boundary: summary adds only two keys and preserves every legacy probe", async () => {
-  const { row, calls } = await run({ op: "summary", sites: { sports: { body: SPORTS }, trade: { body: TRADE } } });
-  assert.equal(row.services.length, 16);
-  assert.deepEqual(row.services.map(({ key }) => key), ["sports", "trade", "openwebui", "office", "images", "meshcentral", "jackgpt-search", "market-desk", "casino", "kalshi-temperature-bot", "pearl-desk", "moomoo-paper-trader", "salad-compute-node", "minecraft", "website", "external-watchdog"]);
+test("sites-boundary: summary adds only Trade and preserves every legacy probe", async () => {
+  const { row, calls } = await run({ op: "summary", sites: { trade: { body: TRADE } } });
+  assert.equal(row.services.length, 15);
+  assert.deepEqual(row.services.map(({ key }) => key), ["trade", "openwebui", "office", "images", "meshcentral", "jackgpt-search", "market-desk", "casino", "kalshi-temperature-bot", "pearl-desk", "moomoo-paper-trader", "salad-compute-node", "minecraft", "website", "external-watchdog"]);
   for (const key of Object.keys(fixtures)) {
     const service = row.services.find((item) => item.key === key);
     assert.equal(service.status, "online");
@@ -193,7 +188,7 @@ test("sites-boundary: summary adds only two keys and preserves every legacy prob
   }
   assert.equal(row.services.find(({ key }) => key === "minecraft").status, "maintenance");
   assert.equal(row.services.find(({ key }) => key === "office").status, "online");
-  assert.equal(calls.length, 15);
+  assert.equal(calls.length, 14);
   const expected = [
     ["https://app.jackgpt.org/api/version", "HEAD"], ["https://images.jackgpt.org", "GET"],
     ["https://mesh.jackgpt.org", "HEAD"], ["https://search.jackgpt.org/search?q=openai&categories=general&format=json", "GET"],

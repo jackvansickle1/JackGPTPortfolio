@@ -534,7 +534,6 @@ const homepageProjectOrder = [
   "jackgpt",
   "automatic1111",
   "jackgpt-search",
-  "sports",
   "trade",
   "kalshi-temperature-bot",
   "pearl-desk",

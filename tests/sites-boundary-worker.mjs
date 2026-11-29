@@ -39,7 +39,7 @@ export default {
         cancel() { cancels += 1; },
       }, { highWaterMark: 0 });
       return {
-        status: current.status ?? (site.key === "sports" ? 200 : 401),
+        status: current.status ?? 401,
         url: current.url ?? url,
         redirected: current.redirected ?? false,
         headers: new Headers({ "content-type": current.type ?? "text/html; charset=utf-8", ...(current.headers ?? {}) }),

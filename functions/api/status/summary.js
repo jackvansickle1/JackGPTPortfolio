@@ -165,7 +165,7 @@ async function readOfficeHealth(response) {
 }
 
 async function checkTarget(target) {
-  if (target.key === "sports" || target.key === "trade") return checkSitesBoundary(target.key);
+  if (target.key === "trade") return checkSitesBoundary(target.key);
   if (target.maintenance) {
     return {
       ...target,

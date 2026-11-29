@@ -10,7 +10,7 @@ const categoryIds = {
   ai: ["jackgpt", "automatic1111", "jackgpt-search"],
   finance: ["market-desk", "trade", "kalshi-temperature-bot", "moomoo-paper-trader", "kalshi-btc-bot", "ninjatrader-bot"],
   infrastructure: ["ops-control-room", "pearl-desk", "meshcentral", "salad-compute-node"],
-  games: ["sports", "casino"],
+  games: ["casino"],
 };
 
 export function filterProjects(projects, query, category) {

@@ -95,12 +95,12 @@ test('grid and list views retain filtering, ordering, image assets and accessibl
   const cards = page.locator('#project-results .project-card');
   await page.getByRole('button', { name: 'List view', exact: true }).click();
   await expect(page.getByRole('button', { name: 'List view', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(cards).toHaveCount(15);
+  await expect(cards).toHaveCount(14);
   await expect(cards.first()).toContainText('JackGPT Market Desk');
   await expect(cards.last()).toHaveClass(/secondary-project/);
   await page.getByRole('combobox', { name: 'Project category' }).selectOption('ai');
   await expect(cards).toHaveCount(3);
-  await expect(page.locator('.project-count')).toHaveText('3 of 15 projects');
+  await expect(page.locator('.project-count')).toHaveText('3 of 14 projects');
   await expect(page.locator('.project-list')).toBeVisible();
   await expect(cards.first().locator('img')).toBeVisible();
   await expect.poll(() => cards.first().locator('img').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
@@ -109,7 +109,7 @@ test('grid and list views retain filtering, ordering, image assets and accessibl
   await expect(page.getByRole('button', { name: 'Grid view', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(cards).toHaveCount(3);
   await page.getByRole('button', { name: 'Clear project filters' }).click();
-  await expect(cards).toHaveCount(15);
+  await expect(cards).toHaveCount(14);
   await expect(page.getByRole('button', { name: 'Clear project filters' })).toBeDisabled();
 });
 
