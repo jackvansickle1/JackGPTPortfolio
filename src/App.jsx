@@ -1157,6 +1157,7 @@ function SiteNav({ onOpenContact, onOpenGuide }) {
           <a href="#/demo">Demo</a>
           <a href="#/architecture">Architecture</a>
           <a href="/hire/">Hire</a>
+          <a href="/Jack-VanSickle-Resume.pdf" type="application/pdf">Résumé</a>
           <a href="/writing-samples/">Writing</a>
           <a href="#/blog">Notes</a>
         </nav>

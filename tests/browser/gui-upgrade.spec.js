@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 test('all primary routes remain reachable and project navigation clears the sticky header', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Portfolio navigation' });
-  for (const name of ['Services', 'Work', 'Demo', 'Architecture', 'Hire', 'Writing', 'Notes']) {
+  for (const name of ['Services', 'Work', 'Demo', 'Architecture', 'Hire', 'Résumé', 'Writing', 'Notes']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeInViewport();
   }
   await nav.getByRole('link', { name: 'Work', exact: true }).click();
@@ -22,6 +22,19 @@ test('all primary routes remain reachable and project navigation clears the stic
   await expect(page).toHaveURL(/\/hire\/$/);
   await expect(page.getByRole('heading', { name: 'Small technical jobs with a visible finish line.' })).toBeVisible();
   await expect(page.getByText('From $29', { exact: true })).toBeVisible();
+});
+
+test('the header links to the hosted résumé PDF', async ({ page, request }) => {
+  await page.goto('/');
+  const link = page.getByRole('navigation', { name: 'Portfolio navigation' })
+    .getByRole('link', { name: 'Résumé', exact: true });
+  await expect(link).toBeInViewport();
+  const href = await link.getAttribute('href');
+  expect(href).toBe('/Jack-VanSickle-Resume.pdf');
+  const response = await request.get(href);
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toContain('application/pdf');
+  expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
 });
 
 test('evidence cells stay centered, readable and separate from compact phones to ultrawide', async ({ page }) => {
@@ -57,13 +70,13 @@ test('evidence cells stay centered, readable and separate from compact phones to
   }
 });
 
-test('all seven navigation links fit and remain available after an anchor scroll', async ({ page }) => {
+test('all eight navigation links fit and remain available after an anchor scroll', async ({ page }) => {
   for (const width of [320, 360, 375, 390, 480, 768, 1100, 1101, 1365]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     const nav = page.locator('.site-nav');
     const links = page.getByRole('navigation', { name: 'Portfolio navigation' }).getByRole('link');
-    await expect(links).toHaveCount(7);
+    await expect(links).toHaveCount(8);
     for (const link of await links.all()) {
       const box = await link.boundingBox();
       const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
