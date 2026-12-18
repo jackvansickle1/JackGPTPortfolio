@@ -251,8 +251,25 @@ export async function onRequestOptions() {
   return new Response(null, {
     headers: {
       ...jsonHeaders,
-      allow: "POST, OPTIONS",
+      allow: "HEAD, POST, OPTIONS",
     },
+  });
+}
+
+// This probe exercises only curated answers. It must never reserve inference.
+export function onRequestHead() {
+  const checks = [
+    ["Which model does the AI workspace use?", /JackGPT 4\.0/],
+    ["Give me a 5-minute recruiter tour.", /Walker & Dunlop/],
+    ["What should I inspect in Market Desk?", /market\.jackgpt\.org/],
+  ];
+  const ready = checks.every(([question, expected]) => {
+    const answer = projectGuide(question);
+    return answer && expected.test(answer) && !/JackGPT 3\.|(?:mesh|moomoo|ops)\.jackgpt\.org/i.test(answer);
+  });
+  return new Response(null, {
+    status: ready ? 204 : 503,
+    headers: { "cache-control": "no-store", "x-guide-check": "curated-v1", allow: "HEAD, POST, OPTIONS" },
   });
 }
 

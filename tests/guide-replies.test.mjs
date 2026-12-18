@@ -1,6 +1,16 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {onRequestPost} from "../functions/api/companion.js";
+import {onRequestHead, onRequestPost} from "../functions/api/companion.js";
+
+test("HEAD checks the deployed guide without contacting any backend", async t => {
+  const upstream = t.mock.method(globalThis, "fetch", () => { throw Error("unexpected fetch"); });
+  const response = onRequestHead();
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("x-guide-check"), "curated-v1");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(await response.text(), "");
+  assert.equal(upstream.mock.callCount(), 0);
+});
 
 async function ask(question) {
   const request = new Request("https://portfolio.test/api/companion", {method:"POST",body:JSON.stringify({question})});
