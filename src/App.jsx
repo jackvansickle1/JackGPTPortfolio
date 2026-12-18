@@ -47,22 +47,22 @@ const projects = [
   {
     id: "jackgpt",
     name: "JackGPT AI Workspace",
-    subtitle: "Self-hosted AI assistant with local models, web search, and image generation",
+    subtitle: "Self-hosted JackGPT 4.0 with web search and image generation",
     icon: Bot,
     accent: "cyan",
     tags: ["OpenWebUI", "Ollama", "Local LLMs", "Web search", "Image generation", "Docker"],
     summary:
       "A branded, self-hosted AI workspace that brings local model serving, web search, and image generation into one recruiter-visible product surface.",
     description:
-      "JackGPT AI Workspace is the public-facing assistant at app.jackgpt.org. It combines OpenWebUI, Ollama-backed local inference, branded JackGPT 3.1 identity, web search, image generation, persistent conversations, and Cloudflare routing into a usable AI product rather than a generic model playground.",
+      "JackGPT AI Workspace is the public-facing assistant at app.jackgpt.org. It combines OpenWebUI, Ollama-backed local inference, JackGPT 4.0, web search, image generation, persistent conversations, and Cloudflare routing into a usable AI product rather than a generic model playground.",
     howItWorks: [
       "OpenWebUI provides the browser-based chat interface, account flow, conversation history, and model routing.",
-      "Ollama serves the local JackGPT 3.1 model, while the workspace can call the branded search service for live context and the image-generation service for visual requests.",
+      "Ollama serves JackGPT 4.0, the only model in the workspace. Search and image generation are separate tools.",
       "Docker Compose and Cloudflare Tunnel keep the service remotely reachable without exposing local infrastructure directly.",
     ],
     developed: [
       "Stabilized a self-hosted OpenWebUI/Ollama deployment and made it accessible through app.jackgpt.org.",
-      "Rebranded the interface around JackGPT, set JackGPT 3.1 as the default assistant, and gave it current ecosystem context for recruiter walkthroughs.",
+      "Branded the workspace and configured JackGPT 4.0 as its sole assistant.",
       "Integrated web search and image-generation workflows so the assistant demonstrates tool use, not just plain chat.",
       "Hardened the stack with Docker health checks, Cloudflare routing, and a public-safe boundary around backend implementation details.",
     ],
@@ -75,11 +75,11 @@ const projects = [
     screenshots: [
       {
         src: "/project-images/jackgpt/jackgpt-chat-home.png",
-        caption: "Branded JackGPT 3.1 workspace with the default model ready for a new chat",
+        caption: "Previous version: JackGPT 3.1 workspace ready for a new chat",
       },
       {
         src: "/project-images/jackgpt/jackgpt-chat-answer.png",
-        caption: "JackGPT 3.1 responding inside the live public AI workspace",
+        caption: "Previous version: a JackGPT 3.1 reply in the workspace",
       },
     ],
   },
@@ -129,7 +129,7 @@ const projects = [
     summary:
       "A branded, self-hosted remote-management system that demonstrates secure infrastructure operations, device enrollment, and restricted admin access.",
     description:
-      "JackGPT Mesh is deployed in Docker and exposed through Cloudflare Tunnel at mesh.jackgpt.org. It allows remote device enrollment, browser-based management, and remote desktop functionality while keeping account creation and device access restricted to the administrator.",
+      "This private infrastructure project covered device enrollment, browser-based management, and remote desktop access restricted to the administrator.",
     howItWorks: [
       "MeshCentral runs in a Docker container and maintains device records, groups, and management policies.",
       "Agents installed on enrolled devices connect to the server over secure WebSocket connections.",
@@ -278,18 +278,18 @@ const projects = [
   {
     id: "pearl-desk",
     name: "JackGPT Pearl Desk",
-    subtitle: "PRL mining telemetry with GPU-idle coordination",
+    subtitle: "Public PRL network feeds and data freshness",
     icon: Cpu,
     accent: "cyan",
     tags: ["Mining telemetry", "GPU scheduling", "FastAPI", "Docker", "Monitoring", "Charts"],
     summary:
-      "A public mining dashboard that tracks PRL wallet performance, hashrate timelines, revenue estimates, USD conversion, and the JackGPT GPU idle guard.",
+      "A dashboard tracking Pearl network data, block information, and the availability of each public feed.",
     description:
-      "JackGPT Pearl Desk is the public dashboard at pearl.jackgpt.org for PRL mining telemetry. It tracks two wallet groups, worker health, active and rolling hashrate, pending and on-chain balances, hourly revenue estimates, USD conversion, and the GPU idle guard that pauses mining when heavier JackGPT AI or image-generation workloads need the GPU.",
+      "Pearl Desk shows public network information. A partial report can mean one source is unavailable while others still respond. It does not establish the health of a miner or GPU.",
     howItWorks: [
-      "A FastAPI backend queries public pool, explorer, and price endpoints, then caches the results for fast dashboard refreshes.",
-      "The UI renders wallet cards, aggregate totals, hoverable hashrate timelines, hourly revenue estimates, and source-health badges.",
-      "A private host-agent exposes only sanitized GPU-idle state so the public dashboard can show when mining is paused for JackGPT workloads without exposing host internals.",
+      "The dashboard gathers and caches data from public feeds.",
+      "Source indicators distinguish available data from missing or stale reports.",
+      "The current public check covers the feeds. The earlier wallet and GPU monitoring design is documented below.",
     ],
     developed: [
       "Built a Dockerized PRL dashboard with fast refresh behavior, chart hover inspection, wallet-balance reporting, and USD conversion.",
@@ -301,11 +301,11 @@ const projects = [
     screenshots: [
       {
         src: "/project-images/pearl-desk/pearl-desk-overview.png",
-        caption: "Pearl Desk overview with live PRL price, pending payout, active hashrate, projected PRL/day, and GPU idle-guard status",
+        caption: "Historical view: Pearl Desk overview with PRL price, pending payout, active hashrate, projected PRL/day, and GPU idle-guard status",
       },
       {
         src: "/project-images/pearl-desk/pearl-desk-hashrate-timeline.png",
-        caption: "Hashrate timeline and one-hour revenue panels for the tracked mining wallets, with wallet labels redacted in the portfolio screenshot",
+        caption: "Historical view: Hashrate timeline and one-hour revenue panels for the tracked mining wallets, with wallet labels redacted in the portfolio screenshot",
       },
     ],
   },
@@ -324,9 +324,9 @@ const projects = [
       "A Dockerized FastAPI dashboard polls public endpoints, internal container health, Docker state, selected host-agent signals, and browser-render checks on a recurring schedule.",
       "A private demo runbook warms critical routes, refreshes visual sentinels, checks Search/Ollama/Image Gen/Market/Kalshi/Pearl/Casino readiness, and returns suggested repairs before a live walkthrough.",
       "A dependency map rolls up service health across Cloudflare tunnels, OpenWebUI, Ollama, Search, Image Gen, Market Desk, Kalshi, Pearl, host agents, and alert channels.",
-      "A private host-agent exposes narrowly scoped repair actions for predictable failures, such as restarting Search, OpenWebUI/Ollama, image generation, Market Desk, tunnels, Kalshi scanner, Moomoo, Salad, Pearl, and other allowlisted services.",
+      "Private repairs are limited to approved targets. Public status reports do not authorize restarts.",
       "Ops sends compact ntfy alerts for repeated failures, degraded dependencies, blank visual checks, and recoveries while keeping alert payloads free of secrets, logs, paths, screenshots, and strategy data.",
-      "Cloudflare Access keeps ops.jackgpt.org private, while this homepage case study and GitHub note explain the architecture without exposing credentials or live administrative controls.",
+      "Cloudflare Access protects private operations. The case study explains the architecture without exposing controls.",
     ],
     developed: [
       "Built a private control room that gives one-click checks, demo warmups, quick fixes, container status, host-agent health, browser-render screenshots, and demo readiness scoring.",
@@ -368,19 +368,19 @@ const projects = [
   {
     id: "kalshi-temperature-bot",
     name: "Kalshi Climate Desk",
-    subtitle: "Live weather-market scanner and operations dashboard",
+    subtitle: "Public weather observations and market coverage",
     icon: Cloud,
     accent: "blue",
     tags: ["Python", "Kalshi API", "Automation", "Operations Dashboard", "Docker", "Cloudflare Tunnel"],
     summary:
-      "An automated Kalshi weather-market scanner with startup supervision, daily maintenance, and a live public-safe operations dashboard.",
+      "A dashboard for comparing weather observations and market coverage across cities.",
     description:
-      "Kalshi Climate Desk monitors and presents the operational side of a private weather-market automation system. The public dashboard at kalshi.jackgpt.org now feels like a full operations desk again: scanner health, heartbeat, bankroll trend, sanitized active exposure, city exposure, settled performance, timeline events, and deterministic exit lifecycle health as a supporting subsystem. Tickers, order IDs, prices, brackets, edges, keys, logs, model weights, and strategy logic stay private.",
+      "Kalshi Climate Desk shows which observations and markets are available. Partial coverage can leave some cities without fresh data. This is not a report on trading activity or execution.",
     howItWorks: [
-      "A private Python scanner retrieves market and weather inputs, then evaluates opportunities using non-public strategy logic.",
-      "A Windows startup supervisor keeps scanner.py running, and each morning it stops the scanner, runs resolve.py and auto_optimize.py, then restarts scanner.py.",
-      "A Dockerized FastAPI dashboard reads the bot database through a read-only mount and publishes public-safe aggregate telemetry plus a fast heartbeat health endpoint.",
-      "The deterministic exit system separates open, exit_pending, exited, and settled lifecycle states so early exits are counted from confirmed fills without leaking private trade details.",
+      "The public view groups weather observations and market coverage by city.",
+      "The latest cycle can have gaps even if some observations are fresh.",
+      "The health report distinguishes partial coverage from a complete update.",
+      "The earlier automation design is documented below as project history.",
     ],
     developed: [
       "Installed an all-day scanner supervisor that starts on Windows login and recovers the bot if the process exits.",
@@ -392,62 +392,62 @@ const projects = [
     screenshots: [
       {
         src: "https://raw.githubusercontent.com/jackvansickle1/JackGPTPortfolio/main/public/project-images/kalshi-temperature-bot/kalshi-climate-desk-overview.png",
-        caption: "Kalshi Climate Desk showing scanner health, bankroll curve, active exposure, performance, and public-safe operations telemetry",
+        caption: "Historical view: Kalshi Climate Desk showing scanner health, bankroll curve, active exposure, performance, and public-safe operations telemetry",
       },
       {
         src: "https://raw.githubusercontent.com/jackvansickle1/JackGPTPortfolio/main/public/project-images/kalshi-temperature-bot/kalshi-climate-desk-trades.png",
-        caption: "Operations dashboard with sanitized active positions, city exposure, and deterministic-exit health without exposing tickers, order IDs, prices, brackets, or private strategy details",
+        caption: "Historical view: Operations dashboard with sanitized active positions, city exposure, and deterministic-exit health without exposing tickers, order IDs, prices, brackets, or private strategy details",
       },
     ],
   },
   {
     id: "moomoo-paper-trader",
     name: "Moomoo Trading Bot",
-    subtitle: "Paper-trading automation monitor with gateway and scheduler health",
+    subtitle: "Archived paper-trading automation and gateway monitoring",
     icon: TrendingUp,
     accent: "emerald",
     tags: ["Python", "Moomoo OpenD", "Paper trading", "Risk controls", "Windows automation", "Monitoring"],
     summary:
-      "A public-safe status view for a private Moomoo paper-trading bot, showing automation health, sanitized paper positions, and P/L without exposing accounts, orders, signals, or strategy internals.",
+      "A private paper-trading automation project with gateway monitoring, scheduler checks and risk controls.",
     description:
-      "Moomoo Trading Bot Status tracks the operational health of a paper-first Moomoo portfolio trader. The public JackGPT status layer reports whether the paper runner, Moomoo OpenD gateway, and Windows scheduler are online, plus sanitized paper portfolio/P&L summaries, while keeping account IDs, order details, signals, and private strategy logic out of the public UI.",
+      "This case study covers the original paper-trading design. Reports are private and the retired runner is no longer monitored on the public status page.",
     howItWorks: [
-      "A Windows scheduled task launches a tray supervisor for the paper-trading runner at login.",
-      "The runner connects to local Moomoo OpenD in paper mode and applies risk gates before any paper order submission.",
-      "A private host-agent exposes sanitized health to the JackGPT stack, and moomoo.jackgpt.org publishes only public-safe service status.",
+      "A Windows scheduled task originally launched a tray supervisor at login.",
+      "The runner connected to OpenD in paper mode and checked risk limits before submission.",
+      "The original host agent reported service health without exposing account details.",
     ],
     developed: [
       "Built a paper-first Moomoo automation project with explicit risk controls and a local simulator fallback.",
       "Installed Windows startup supervision so the runner and OpenD gateway can stay available across sessions.",
-      "Integrated a sanitized health bridge into JackGPT Ops, the public homepage status section, and a dedicated moomoo.jackgpt.org dashboard without leaking account identifiers, raw order rows, signals, or strategy details.",
+      "Integrated sanitized health reporting into JackGPT Ops without exposing account identifiers, orders or signals.",
     ],
     tech: ["Python", "Moomoo OpenD", "Scheduled Tasks", "Host-agent bridge", "Paper trading", "Risk controls"],
-    links: [{ label: "moomoo.jackgpt.org", href: "https://moomoo.jackgpt.org" }],
+    links: [],
     screenshots: [
       {
         src: "/project-images/moomoo-paper-trader/moomoo-paper-trader-dashboard.png",
-        caption: "Moomoo paper-trading status dashboard with runner health, gateway latency, paper equity, open positions, and P/L summary",
+        caption: "Historical view: Moomoo paper-trading status dashboard with runner health, gateway latency, paper equity, open positions, and P/L summary",
       },
       {
         src: "/project-images/moomoo-paper-trader/moomoo-paper-trader-positions.png",
-        caption: "Sanitized paper portfolio table showing current paper holdings, market value, and unrealized P/L without account identifiers or order IDs",
+        caption: "Historical view: Sanitized paper portfolio table showing current paper holdings, market value, and unrealized P/L without account identifiers or order IDs",
       },
     ],
   },
   {
     id: "salad-compute-node",
     name: "Salad Compute Node",
-    subtitle: "Host compute workload status and service monitor",
+    subtitle: "Windows worker reporting and historical workload monitoring",
     icon: Cpu,
     accent: "cyan",
     tags: ["Compute", "Windows service", "GPU workloads", "Monitoring", "Ops"],
     summary:
-      "A public-safe status monitor for the local Salad compute node, showing workload service health as part of the broader JackGPT operations layer.",
+      "A worker status dashboard that distinguishes a missing report from an unavailable website.",
     description:
-      "Salad Compute Node tracks the host-side compute service, workload process, and desktop controller while distinguishing faults from owner-requested downtime. The workload is currently intentionally paused, so JackGPT reports a healthy idle state instead of manufacturing an outage.",
+      "Salad container jobs were retired. The page can still load without a current Windows worker report. Missing telemetry does not establish the state of other workloads.",
     howItWorks: [
-      "The private host-agent checks the Salad Bowl Windows service and related workload/controller processes.",
-      "salad.jackgpt.org exposes a sanitized health dashboard that reports generic component status, intentional-pause state, and timestamps.",
+      "The original host agent monitored Windows services and workload processes.",
+      "The public dashboard reports the availability of worker telemetry.",
       "The homepage consumes that endpoint in the same live monitoring section as the rest of the JackGPT ecosystem.",
     ],
     developed: [
@@ -460,7 +460,7 @@ const projects = [
     screenshots: [
       {
         src: "/project-images/salad-compute-node/salad-compute-node-dashboard.png",
-        caption: "Salad compute workload view with job readiness, active workload state, GPU telemetry, shares, and service-health timeline",
+        caption: "Historical view: Salad compute workload view with job readiness, active workload state, GPU telemetry, shares, and service-health timeline",
       },
     ],
   },
@@ -558,7 +558,7 @@ const fallbackStatuses = [
   {
     key: "openwebui",
     name: "JackGPT AI Workspace",
-    description: "Checking the public AI workspace and model routing.",
+    description: "Workspace version endpoint only. No model request is made.",
     endpoint: "https://app.jackgpt.org/api/version",
     publicUrl: "https://app.jackgpt.org",
     latencyMs: null,
@@ -569,8 +569,8 @@ const fallbackStatuses = [
   {
     key: "images",
     name: "JackGPT Image Gen",
-    description: "Checking the public GPU-backed image and video generation endpoint.",
-    endpoint: "https://images.jackgpt.org/health",
+    description: "Image studio page only. Generation is not tested.",
+    endpoint: "https://images.jackgpt.org",
     publicUrl: "https://images.jackgpt.org",
     latencyMs: null,
     httpStatus: "-",
@@ -579,24 +579,10 @@ const fallbackStatuses = [
   },
   {
     key: "office",
-    name: "JackGPT Office",
-    description: "Checking the sanitized Office health relay.",
-    accessNote: "Access requirements not yet verified.",
-    accessMode: "Private",
-    endpoint: "https://moomoo.jackgpt.org/office/health",
+    name: "JackGPT Office page",
+    description: "Office web page only; access and collector freshness unverified.",
+    endpoint: "https://office.jackgpt.org/",
     publicUrl: "https://office.jackgpt.org",
-    latencyMs: null,
-    httpStatus: "-",
-    checkedAt: null,
-    status: "checking",
-  },
-  {
-    key: "meshcentral",
-    name: "JackGPT Mesh",
-    description: "Checking the remote-management portal.",
-    endpoint: "https://mesh.jackgpt.org",
-    publicUrl: "https://mesh.jackgpt.org",
-    showEndpoint: false,
     latencyMs: null,
     httpStatus: "-",
     checkedAt: null,
@@ -605,7 +591,7 @@ const fallbackStatuses = [
   {
     key: "jackgpt-search",
     name: "JackGPT Search",
-    description: "Checking the branded JackGPT Search endpoint.",
+    description: "Search response and presence of results.",
     endpoint: "https://search.jackgpt.org",
     publicUrl: "https://search.jackgpt.org",
     latencyMs: null,
@@ -616,7 +602,7 @@ const fallbackStatuses = [
   {
     key: "market-desk",
     name: "JackGPT Market Desk",
-    description: "Checking the AI-powered equity research dashboard.",
+    description: "Market Desk health endpoint, not individual quotes.",
     endpoint: "https://market.jackgpt.org/health",
     publicUrl: "https://market.jackgpt.org",
     latencyMs: null,
@@ -627,7 +613,7 @@ const fallbackStatuses = [
   {
     key: "casino",
     name: "JackGPT Casino",
-    description: "Checking the playable casino game endpoint.",
+    description: "Casino health endpoint, not gameplay.",
     endpoint: "https://casino.jackgpt.org/health",
     publicUrl: "https://casino.jackgpt.org",
     latencyMs: null,
@@ -638,7 +624,7 @@ const fallbackStatuses = [
   {
     key: "kalshi-temperature-bot",
     name: "Kalshi Climate Desk",
-    description: "Checking the Kalshi Climate Desk scanner heartbeat.",
+    description: "Public climate observations and market coverage.",
     endpoint: "https://kalshi.jackgpt.org/health",
     publicUrl: "https://kalshi.jackgpt.org",
     latencyMs: null,
@@ -648,8 +634,8 @@ const fallbackStatuses = [
   },
   {
     key: "pearl-desk",
-    name: "JackGPT Pearl Desk",
-    description: "Checking PRL mining telemetry, wallet balance, and GPU idle-guard status.",
+    name: "Pearl public feeds",
+    description: "Public Pearl network feeds, not miner or GPU health.",
     endpoint: "https://pearl.jackgpt.org/health",
     publicUrl: "https://pearl.jackgpt.org",
     latencyMs: null,
@@ -658,20 +644,9 @@ const fallbackStatuses = [
     status: "checking",
   },
   {
-    key: "moomoo-paper-trader",
-    name: "Moomoo Trading Bot",
-    description: "Checking the public-safe paper-trading automation dashboard.",
-    endpoint: "https://moomoo.jackgpt.org/health",
-    publicUrl: "https://moomoo.jackgpt.org",
-    latencyMs: null,
-    httpStatus: "-",
-    checkedAt: null,
-    status: "checking",
-  },
-  {
     key: "salad-compute-node",
-    name: "Salad Compute Node",
-    description: "Checking the public-safe host compute dashboard.",
+    name: "Salad worker report",
+    description: "Windows worker telemetry, not dashboard availability.",
     endpoint: "https://salad.jackgpt.org/health",
     publicUrl: "https://salad.jackgpt.org",
     latencyMs: null,
@@ -681,20 +656,20 @@ const fallbackStatuses = [
   },
   {
     key: "minecraft",
-    name: "Minecraft Server",
-    description: "Intentionally paused for now; excluded from outage scoring.",
+    name: "Minecraft status relay",
+    description: "Server report only. Player connections are not tested.",
     endpoint: "https://market.jackgpt.org/api/minecraft/health",
     publicUrl: "",
     showEndpoint: false,
     latencyMs: null,
     httpStatus: "-",
     checkedAt: null,
-    status: "maintenance",
+    status: "checking",
   },
   {
     key: "website",
     name: "JackGPT Homepage",
-    description: "Checking the portfolio homepage.",
+    description: "Portfolio homepage response.",
     endpoint: "https://jackgpt.org",
     publicUrl: "https://jackgpt.org",
     latencyMs: null,
@@ -705,7 +680,7 @@ const fallbackStatuses = [
   {
     key: "external-watchdog",
     name: "JackGPT Public Status",
-    description: "Checking the Cloudflare-hosted external watchdog.",
+    description: "External status monitor, not individual services.",
     endpoint: "https://status.jackgpt.org/health",
     publicUrl: "https://status.jackgpt.org",
     latencyMs: null,
@@ -743,7 +718,7 @@ const accessLinks = [
   {
     label: "JackGPT AI Workspace",
     href: "https://app.jackgpt.org",
-    description: "Self-hosted JackGPT 3.1 workspace with local models, web search, and image generation",
+    description: "Self-hosted JackGPT 4.0 workspace with web search and image generation",
     accessLabel: "Sign up to try",
     accessTone: "signup",
     note: "Create an account from the sign-in page to explore the public AI workspace.",
@@ -755,22 +730,6 @@ const accessLinks = [
     accessLabel: "Public demo",
     accessTone: "public",
     note: "Try text-to-image, text-to-video, or image-to-video generation on the live local GPU stack.",
-  },
-  {
-    label: "JackGPT Mesh",
-    href: "https://mesh.jackgpt.org",
-    description: "Private remote-management portal and infrastructure operations surface",
-    accessLabel: "Private admin",
-    accessTone: "private",
-    note: "Shown for infrastructure context and uptime; device access is restricted.",
-  },
-  {
-    label: "JackGPT Ops Control Room",
-    href: "https://ops.jackgpt.org",
-    description: "Private demo-readiness monitor with alerts, browser checks, and allowlisted repairs",
-    accessLabel: "Private ops",
-    accessTone: "private",
-    note: "Access is gated by Cloudflare Access; the public case study explains the architecture without exposing controls.",
   },
   {
     label: "JackGPT Public Status",
@@ -808,34 +767,26 @@ const accessLinks = [
   {
     label: "Kalshi Climate Desk",
     href: "https://kalshi.jackgpt.org",
-    description: "Public-safe operations dashboard for a live weather-market automation system.",
+    description: "Weather observations and market coverage by city.",
     accessLabel: "Live status",
     accessTone: "public",
-    note: "Watch scanner uptime, bankroll trend, sanitized exposure, performance, and exit-system health without exposing trade rows, prices, or private strategy details.",
+    note: "Check coverage and data freshness. The public view does not report trading activity.",
   },
   {
     label: "JackGPT Pearl Desk",
     href: "https://pearl.jackgpt.org",
-    description: "PRL mining telemetry with wallet balances, hashrate timelines, revenue estimates, and GPU idle-guard status.",
+    description: "Public Pearl network data and feed availability.",
     accessLabel: "Public demo",
     accessTone: "public",
-    note: "Shows mining performance and how JackGPT pauses mining when AI or image-generation workloads need the GPU.",
-  },
-  {
-    label: "Moomoo Trading Bot",
-    href: "https://moomoo.jackgpt.org",
-    description: "Public-safe paper-trading automation status dashboard.",
-    accessLabel: "Live status",
-    accessTone: "public",
-    note: "Shows runner, gateway, scheduler, and heartbeat status while redacting accounts, orders, signals, and strategy details.",
+    note: "Check network and block data availability independently of mining hardware.",
   },
   {
     label: "Salad Compute Node",
     href: "https://salad.jackgpt.org",
-    description: "Public-safe host compute workload status dashboard.",
-    accessLabel: "Live status",
+    description: "Windows worker reporting, separate from page availability.",
+    accessLabel: "Worker report",
     accessTone: "public",
-    note: "Shows host compute readiness without exposing local paths, logs, account state, or workload internals.",
+    note: "Container jobs were retired. A missing worker report does not mean the website is down.",
   },
   {
     label: "JackGPT Homepage",
@@ -904,7 +855,7 @@ const architectureLayers = [
     title: "Visitor-facing layer",
     icon: Globe,
     body:
-      "jackgpt.org, Market Desk, AI Workspace, Image Gen, Search, Kalshi, Pearl, Moomoo, Salad, and Casino are grouped by product value instead of raw hostnames.",
+      "jackgpt.org, Market Desk, AI Workspace, Image Gen, Search, Kalshi, Pearl, Salad, and Casino are grouped by product value instead of raw hostnames.",
     points: ["Recruiter navigation", "Case studies and screenshots", "Human-friendly service names", "Public-safe explanations"],
   },
   {
@@ -926,7 +877,7 @@ const architectureLayers = [
     icon: Activity,
     body:
       "Private Ops plus the Cloudflare external watchdog watch demos from inside and outside the machine, alert on repeated failures, and document predictable repair paths.",
-    points: ["ops.jackgpt.org private", "status.jackgpt.org public", "ntfy alerts", "Allowlisted repairs"],
+    points: ["Private Ops", "status.jackgpt.org public", "ntfy alerts", "Allowlisted repairs"],
   },
 ];
 
@@ -948,7 +899,7 @@ const demoClips = [
   {
     title: "AI Workspace tool demo",
     body:
-      "Sign up, ask JackGPT 3.1 for web-grounded context, then try an image-generation prompt to show local AI plus tools.",
+      "Sign up, ask JackGPT 4.0 for web-grounded context, then try an image-generation prompt to show local AI plus tools.",
     href: "https://app.jackgpt.org",
     image: "/project-images/jackgpt/jackgpt-chat-home.png",
   },
@@ -999,7 +950,7 @@ const blogPosts = [
         heading: "From local model to product",
         body: [
           "The difference between a local LLM and a product is everything around it: sign-up flow, theming, tool use, service dependencies, helpful starter prompts, model identity, and uptime monitoring.",
-          "JackGPT 3.1 is configured as the default assistant with current ecosystem context, but it is instructed not to force portfolio context into unrelated conversations.",
+          "JackGPT 4.0 is the only assistant available in the workspace. Older screenshots show the previous version.",
         ],
       },
       {
@@ -1054,7 +1005,7 @@ const blogPosts = [
     date: "2026-06-30",
     readTime: "4 min read",
     summary:
-      "How Kalshi, Moomoo, Salad, and Pearl expose useful operational information without leaking valuable strategy or credentials.",
+      "How the public climate and network dashboards differ from historical monitoring projects and private reports.",
     tags: ["Security", "Automation", "Monitoring"],
     sections: [
       {
@@ -1067,7 +1018,7 @@ const blogPosts = [
       {
         heading: "Examples",
         body: [
-          "Kalshi Climate Desk shows aggregate bot health and performance. Moomoo shows paper-trading status and sanitized P/L. Salad shows compute-node status. Pearl shows mining telemetry and GPU idle coordination.",
+          "Kalshi shows weather observations and market coverage. Moomoo reports are private. Salad tracks worker reports. Pearl shows public network data.",
           "The shared design principle is to show meaningful operational behavior while keeping credentials, account identifiers, private logs, and strategy internals out of public views.",
         ],
       },
@@ -1098,7 +1049,7 @@ const blogPosts = [
       {
         heading: "What it checks",
         body: [
-          "The watchdog checks core public services and synthetic user journeys: homepage status, AI workspace version, image generation, search results, Market Desk ticker/news flows, Kalshi public summary, Pearl wallet telemetry, utilities, and Minecraft probe health.",
+          "The external watchdog complements homepage checks for public endpoints. Those checks do not verify private workers, model inference or player connections.",
           "The public status page is sanitized. Admin manual runs and alert tests remain protected by a bearer token.",
         ],
       },
@@ -1115,8 +1066,20 @@ const blogPosts = [
 const initialCompanionMessage = {
   role: "assistant",
   content:
-    "I can give you a recruiter-ready tour of JackGPT: guided demo mode, where to start, what each project proves, which demos are public, and what is intentionally private. Ask for a 5-minute path, architecture map, or project-by-project review.",
+    "What would you like to see? I can walk you through a demo, explain the architecture, or point you to a project that shows a particular skill.",
 };
+
+const guideLinks = new Set(["market.jackgpt.org", "app.jackgpt.org", "images.jackgpt.org", "search.jackgpt.org",
+  "kalshi.jackgpt.org", "pearl.jackgpt.org", "status.jackgpt.org", "casino.jackgpt.org", "salad.jackgpt.org"]);
+
+function GuideLine({ text }) {
+  return text.split(/((?:https?:\/\/)?[\w.-]+\.jackgpt\.org\b(?:\/[^\s]*)?)/i).map((part, index) => {
+    const host = part.replace(/^https?:\/\//i, "").replace(/\/$/, "").toLowerCase();
+    return guideLinks.has(host)
+      ? <a key={index} href={`https://${host}/`} rel="noopener noreferrer" target="_blank">{host}</a>
+      : part;
+  });
+}
 
 function BrandMark({ size = 32 }) {
   return (
@@ -1259,6 +1222,16 @@ function App() {
 
 
 function HomePage() {
+  // On Back the browser resolves the hash before React remounts these sections.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!["#projects", "#live-services", "#status"].includes(hash)) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (window.location.hash !== hash) return;
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
   const { liveStatuses, statusMeta } = useLiveStatuses(fallbackStatuses);
   const [projectQuery, setProjectQuery] = useState("");
   const [projectCategory, setProjectCategory] = useState("all");
@@ -1341,7 +1314,8 @@ function HomePage() {
       }
 
       const aiStatus = data.dependencies?.ollama?.status;
-      setCompanionReplyState(aiStatus === "online" && data.answer ? "AI reply" : "Fallback");
+      const guided = data.source === "guide";
+      setCompanionReplyState(guided ? "Guide" : aiStatus === "online" && data.answer ? "AI reply" : "Fallback");
       setCompanionMessages([
         ...outgoingMessages,
         {
@@ -1350,7 +1324,7 @@ function HomePage() {
         },
       ]);
       setCompanionStatus(
-        aiStatus === "online"
+        guided ? "From the project guide" : aiStatus === "online"
           ? "Answered by AI with curated project context"
           : "Answered with reliable public-context fallback"
       );
@@ -1691,7 +1665,7 @@ function HomePage() {
                 </div>
               </div>
               <div className="companion-actions">
-                <span className={`status-pill ${companionReplyState === "AI reply" ? "online" : companionReplyState === "Unavailable" || companionReplyState === "Fallback" ? "degraded" : "checking"}`}>
+                <span className={`status-pill ${["AI reply", "Guide"].includes(companionReplyState) ? "online" : companionReplyState === "Unavailable" || companionReplyState === "Fallback" ? "degraded" : "checking"}`}>
                   {companionLoading ? <LoaderCircle size={14} className="spin-icon" /> : <MessageCircle size={14} />}
                   {companionReplyState}
                 </span>
@@ -1715,7 +1689,7 @@ function HomePage() {
                   </span>
                   <div>
                     {message.content.split("\n").map((line, lineIndex) => (
-                      <p key={`${index}-${lineIndex}`}>{line}</p>
+                      <p key={`${index}-${lineIndex}`}>{message.role === "assistant" ? <GuideLine text={line} /> : line}</p>
                     ))}
                   </div>
                 </div>
@@ -1977,7 +1951,9 @@ function HomePage() {
           <span className="status-label">Live system status</span>
           <span className={`status-pill ${status.status}`}>
             <Activity size={14} />
-            {status.status === "online"
+            {status.status === "protected"
+              ? "Protected"
+              : status.status === "online"
               ? "Online"
               : status.status === "degraded"
                 ? "Degraded"

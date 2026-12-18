@@ -74,11 +74,11 @@ test("missing backend probes remain unknown and retain owner-only gate scope", (
 
 test("verified status accepts only safe metrics and cannot relabel Trade public or expose data", () => {
   const state = update(createStatusState(serviceStatuses), [checked("trade", {
-    name: "Public trading dashboard", accessMode: "Public", accessNote: "Everyone can enter",
+    httpStatus: 401, name: "Public trading dashboard", accessMode: "Public", accessNote: "Everyone can enter",
     publicUrl: "https://untrusted.example", description: "Private portfolio details", accountId: "DO_NOT_RENDER",
   })]);
   const trade = state.liveStatuses.find(({ key }) => key === "trade");
-  assert.equal(trade.status, "online");
+  assert.equal(trade.status, "protected");
   assert.equal(trade.latencyMs, 42);
   assert.equal(trade.accessMode, "Private");
   assert.equal(trade.publicUrl, "https://trade.jackgpt.org");

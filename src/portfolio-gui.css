@@ -196,7 +196,7 @@
 .portfolio-home .status-card .metric-label { font-family: var(--jg-font-sans); font-size: 12px; text-transform: none; color: var(--jg-muted); }
 .portfolio-home .status-card .metric-value { font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .portfolio-home .status-pill { background: transparent; font-family: var(--jg-font-sans); font-size: 12px; padding: 5px 8px; }
-.portfolio-home .status-pill:is(.stale, .unknown) { color: var(--jg-amber); border-color: #685336; }
+.portfolio-home .status-pill:is(.stale, .unknown, .protected) { color: var(--jg-amber); border-color: #685336; }
 .portfolio-home .status-footnote { font-size: 13px; line-height: 1.65; margin-top: 18px; }
 
 /* Case studies retain their content and routes, using the same visual system. */
@@ -234,6 +234,7 @@
 .portfolio-dialog .companion-message { max-width: 100%; padding: 0; border: 0; background: transparent; gap: 12px; }
 .portfolio-dialog .companion-message .message-avatar { background: transparent; border: 0; width: 24px; }
 .portfolio-dialog .companion-message p { font-size: 14px; line-height: 1.75; }
+.portfolio-dialog .companion-message p a { color: var(--jg-cyan); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .portfolio-dialog .companion-message.user { padding: 12px; border-left: 2px solid var(--jg-mint); background: var(--jg-surface-2); max-width: 92%; }
 .portfolio-dialog .companion-prompts { padding-top: 12px; border-top: 1px solid var(--jg-line); }
 .portfolio-dialog .prompt-chip { justify-content: flex-start; text-align: left; padding: 10px; min-height: 44px; font-size: 12px; }

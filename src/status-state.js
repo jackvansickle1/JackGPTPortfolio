@@ -1,7 +1,8 @@
 export const STATUS_MAX_AGE_MS = 120_000;
 
-const CHECKED_STATES = new Set(["online", "degraded", "offline"]);
+const CHECKED_STATES = new Set(["online", "degraded", "offline", "protected"]);
 const DESCRIPTIONS = {
+  protected: "The expected owner sign-in page was verified.",
   online: "The latest check reached this service.",
   degraded: "The latest check reported reduced availability.",
   offline: "The latest check could not reach this service.",
@@ -33,7 +34,6 @@ function unavailable(service, message, missing = false) {
     ...service,
     status: hasCheck && !missing ? "stale" : "unknown",
     description: `${message} ${hasCheck ? "Previous metrics are not current." : "No verified check yet."}`,
-    ...(service.key === "office" && service.accessMode === "Public" ? { accessNote: "Access requirements could not be verified." } : {}),
   };
 }
 
@@ -47,7 +47,10 @@ function failedState(state, error) {
 
 function validCheck(service, now) {
   if (!isRecord(service) || typeof service.status !== "string" || !Object.hasOwn(DESCRIPTIONS, service.status)) return false;
-  if (service.key === "office" && !["Private", "Public"].includes(service.accessMode === undefined ? "Private" : service.accessMode)) return false;
+  if (service.status === "protected" && (service.key !== "trade" || service.httpStatus !== 401)) return false;
+  if (service.status === "online" && service.key !== "trade" &&
+      service.httpStatus != null && !(service.httpStatus >= 200 && service.httpStatus < 300)) return false;
+  if (service.key === "minecraft" && service.status === "maintenance") return false;
   const time = checkedTime(service.checkedAt);
   if (!Number.isFinite(time) || time > now) return false;
   if (
@@ -118,17 +121,19 @@ function receiveSummary(state, payload, now) {
       incomplete = true;
       return unavailable(current, "No newer service check is available.");
     }
+    // Cover older cached summaries where the private gate was called online.
+    const status = fallback.key === "trade" && check.status === "online"
+      ? check.httpStatus === 401 ? "protected" : "degraded"
+      : check.status;
     const next = {
       ...fallback,
-      status: check.status,
+      status,
       latencyMs: check.latencyMs ?? null,
       httpStatus: check.httpStatus ?? "-",
       checkedAt: check.checkedAt,
-      description: DESCRIPTIONS[check.status],
-      ...(fallback.key === "office" ? {
-        accessMode: check.accessMode ?? "Private",
-        accessNote: check.accessMode === "Public" ? "Public; no sign-in required." : "Private; owner sign-in required.",
-      } : {}),
+      description: fallback.key === "trade" || status === "maintenance"
+        ? DESCRIPTIONS[status]
+        : fallback.description || DESCRIPTIONS[status],
     };
     if (check.status !== "maintenance" && !isFresh(time, now)) {
       incomplete = true;

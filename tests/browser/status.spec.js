@@ -5,27 +5,27 @@ test("Office appears only in status with its human link and unknown fallback", a
     services: [{ key: "openwebui", status: "online", checkedAt: new Date().toISOString() }],
   } }));
   await page.goto("/");
-  const card = page.locator("#status .status-card").filter({ has: page.getByRole("heading", { name: "JackGPT Office", exact: true }) });
+  const card = page.locator("#status .status-card").filter({ has: page.getByRole("heading", { name: "JackGPT Office page", exact: true }) });
   await expect(card).toHaveCount(1);
   await card.scrollIntoViewIfNeeded();
   await expect(card).toHaveCSS("opacity", "1");
   await card.screenshot({ path: testInfo.outputPath("office-status.png") });
   await expect(page.locator("#status").getByRole("heading", { name: "Real-time service status", exact: true })).toBeVisible();
-  await expect(page.getByText("JackGPT Office", { exact: true })).toHaveCount(1);
-  await expect(page.locator("#projects")).not.toContainText("JackGPT Office");
-  await expect(page.locator("#live-services")).not.toContainText("JackGPT Office");
+  await expect(page.getByText("JackGPT Office page", { exact: true })).toHaveCount(1);
+  await expect(page.locator("#projects")).not.toContainText("JackGPT Office page");
+  await expect(page.locator("#live-services")).not.toContainText("JackGPT Office page");
   await expect(page.locator('a[href="https://office.jackgpt.org"]')).toHaveCount(1);
   const link = card.getByRole("link", { name: "office.jackgpt.org", exact: true });
   await expect(link).toHaveAttribute("href", "https://office.jackgpt.org");
   await expect(link).toBeVisible();
-  await expect(card.getByText("Access requirements not yet verified.", { exact: true })).toBeVisible();
+  await expect(page.locator("#status .status-card")).toHaveCount(13);
   await expect(card.locator(".status-pill")).toHaveText("Unknown");
   await expect(card.locator(".status-description")).toContainText("This service was missing from the latest update.");
   await expect(card.locator(".metric-value")).toHaveText(["-", "-", "Waiting for first check"]);
   await expect(card.locator('a[href="https://moomoo.jackgpt.org/office/health"]')).toHaveCount(0);
 });
 
-test("Office keeps its private notice and human link through status changes and recovery", async ({ page }) => {
+test("Office keeps its page scope and human link through status changes and recovery", async ({ page }) => {
   let status = "online";
   let requests = 0;
   await page.clock.install();
@@ -37,14 +37,14 @@ test("Office keeps its private notice and human link through status changes and 
     } });
   });
   await page.goto("/");
-  const card = page.locator("#status .status-card").filter({ has: page.getByRole("heading", { name: "JackGPT Office", exact: true }) });
+  const card = page.locator("#status .status-card").filter({ has: page.getByRole("heading", { name: "JackGPT Office page", exact: true }) });
   await card.scrollIntoViewIfNeeded();
   for (const [index, label] of ["Online", "Degraded", "Offline", "Stale", "Online"].entries()) {
     status = label.toLowerCase();
     if (index > 0) await page.clock.fastForward(61000);
     await expect(card.locator(".status-pill")).toHaveText(label);
     await expect(card).toHaveAttribute("data-status", status);
-    await expect(card.getByText("Private; owner sign-in required.", { exact: true })).toBeVisible();
+    await expect(card).not.toContainText("owner sign-in required");
     await expect(card.getByRole("link", { name: "office.jackgpt.org", exact: true })).toHaveAttribute("href", "https://office.jackgpt.org");
     await expect(card.locator(".metric-value").first()).toHaveText("42 ms");
     expect(requests).toBe(index + 1);
@@ -65,11 +65,11 @@ test("Office ignores malicious endpoint, description, and access metadata from t
     }],
   } }));
   await page.goto("/");
-  const card = page.locator("#status .status-card").filter({ has: page.getByRole("heading", { name: "JackGPT Office", exact: true }) });
+  const card = page.locator("#status .status-card").filter({ has: page.getByRole("heading", { name: "JackGPT Office page", exact: true }) });
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator(".status-pill")).toHaveText("Online");
-  await expect(card.locator(".status-description")).toContainText("The latest check reached this service.");
-  await expect(card.getByText("Private; owner sign-in required.", { exact: true })).toBeVisible();
+  await expect(card.locator(".status-description")).toContainText("Office web page only; access and collector freshness unverified.");
+  await expect(card).not.toContainText("owner sign-in required");
   const link = card.getByRole("link", { name: "office.jackgpt.org", exact: true });
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute("href", "https://office.jackgpt.org");
@@ -80,14 +80,15 @@ test("Office ignores malicious endpoint, description, and access metadata from t
   await expect(page.locator('a[href^="javascript:"], a[href*="attacker.invalid"]')).toHaveCount(0);
 });
 
-test("Office uses a fixed public label only for a verified public mode", async ({ page }) => {
+test("Office never infers sign-in requirements from a page check", async ({ page }) => {
   await page.route("**/api/status/summary", route => route.fulfill({ json: {
     services: [{ key: "office", status: "online", accessMode: "Public", checkedAt: new Date().toISOString(), latencyMs: 42, httpStatus: 200 }],
   } }));
   await page.goto("/");
-  const card = page.locator("#status .status-card").filter({ hasText: "JackGPT Office" });
+  const card = page.locator("#status .status-card").filter({ hasText: "JackGPT Office page" });
   await expect(card.locator(".status-pill")).toHaveText("Online");
-  await expect(card).toContainText("Public; no sign-in required.");
+  await expect(card).not.toContainText("Public; no sign-in required.");
+  await expect(card).toContainText("access and collector freshness unverified");
   await expect(card).not.toContainText("owner sign-in required");
   await expect(card.getByRole("link", { name: "office.jackgpt.org", exact: true })).toHaveAttribute("href", "https://office.jackgpt.org");
 });
@@ -151,7 +152,7 @@ test("invalid status JSON is unavailable rather than endless checking or online"
   await page.goto("/");
   const card = page.locator(".status-card").filter({ has: page.getByRole("heading", { name: "JackGPT AI Workspace", exact: true }) });
   await expect(card.locator(".status-pill")).toHaveText("Unknown");
-  await expect(page.locator(".status-card").filter({ hasText: "Minecraft Server" }).locator(".status-pill")).toHaveText("Paused");
+  await expect(page.locator(".status-card").filter({ hasText: "Minecraft status relay" }).locator(".status-pill")).toHaveText("Unknown");
 });
 
 test("slow checks time out without overlapping and stop after leaving the homepage", async ({ page }) => {

@@ -7,15 +7,15 @@ const SERVICE_TARGETS = [
     name: "JackGPT AI Workspace",
     endpoint: "https://app.jackgpt.org/api/version",
     publicUrl: "https://app.jackgpt.org",
-    description: "Public AI workspace and model routing are reachable.",
+    description: "Workspace version endpoint only. No model request is made.",
   },
   {
     key: "office",
-    name: "JackGPT Office",
-    endpoint: "https://moomoo.jackgpt.org/office/health",
+    name: "JackGPT Office page",
+    endpoint: "https://office.jackgpt.org/",
     publicUrl: "https://office.jackgpt.org",
-    description: "Private Office; owner sign-in required.",
-    readJsonStatus: true,
+    description: "Office web page only; access and collector freshness unverified.",
+    method: "GET",
   },
   {
     key: "images",
@@ -23,15 +23,9 @@ const SERVICE_TARGETS = [
     endpoint: "https://images.jackgpt.org",
     publicUrl: "https://images.jackgpt.org",
     method: "GET",
-    description: "Public GPU-backed image-generation interface is reachable.",
+    description: "Image studio page only. Generation is not tested.",
   },
-  {
-    key: "meshcentral",
-    name: "JackGPT Mesh",
-    endpoint: "https://mesh.jackgpt.org",
-    publicUrl: "https://mesh.jackgpt.org",
-    description: "Remote-management endpoint is reachable.",
-  },
+  // Mesh admin and Moomoo are private. Public denial is not a liveness signal.
   {
     key: "jackgpt-search",
     name: "JackGPT Search",
@@ -39,76 +33,68 @@ const SERVICE_TARGETS = [
     publicUrl: "https://search.jackgpt.org",
     method: "GET",
     minResults: 1,
-    description: "Branded JackGPT Search is returning real search results.",
+    description: "Search response and presence of results.",
   },
   {
     key: "market-desk",
     name: "JackGPT Market Desk",
     endpoint: "https://market.jackgpt.org/health",
     publicUrl: "https://market.jackgpt.org",
-    description: "AI-powered equity research dashboard health endpoint is reachable.",
+    description: "Market Desk health endpoint, not individual quotes.",
   },
   {
     key: "casino",
     name: "JackGPT Casino",
     endpoint: "https://casino.jackgpt.org/health",
     publicUrl: "https://casino.jackgpt.org",
-    description: "Playable casino game endpoint is reachable.",
+    description: "Casino health endpoint, not gameplay.",
   },
   {
     key: "kalshi-temperature-bot",
     name: "Kalshi Climate Desk",
     endpoint: "https://kalshi.jackgpt.org/health",
     publicUrl: "https://kalshi.jackgpt.org",
-    description: "Kalshi Climate Desk scanner heartbeat is reachable.",
+    description: "Public climate observations and market coverage.",
     readJsonStatus: true,
   },
   {
     key: "pearl-desk",
-    name: "JackGPT Pearl Desk",
+    name: "Pearl public feeds",
     endpoint: "https://pearl.jackgpt.org/health",
     publicUrl: "https://pearl.jackgpt.org",
-    description: "PRL mining telemetry and GPU idle-guard status are reachable.",
-    readJsonStatus: true,
-  },
-  {
-    key: "moomoo-paper-trader",
-    name: "Moomoo Trading Bot",
-    endpoint: "https://moomoo.jackgpt.org/health",
-    publicUrl: "https://moomoo.jackgpt.org",
-    description: "Moomoo paper-trading runner, OpenD gateway, and scheduler dashboard is reachable.",
+    description: "Public Pearl network feeds, not miner or GPU health.",
     readJsonStatus: true,
   },
   {
     key: "salad-compute-node",
-    name: "Salad Compute Node",
+    name: "Salad worker report",
     endpoint: "https://salad.jackgpt.org/health",
     publicUrl: "https://salad.jackgpt.org",
-    description: "Salad host compute service and workload dashboard is reachable.",
+    description: "Windows worker telemetry, not dashboard availability.",
     readJsonStatus: true,
   },
   {
     key: "minecraft",
-    name: "Minecraft Server",
+    name: "Minecraft status relay",
     endpoint: "https://market.jackgpt.org/api/minecraft/health",
     publicUrl: "",
     showEndpoint: false,
-    maintenance: true,
-    description: "Minecraft server is intentionally paused and excluded from outage scoring.",
+    readJsonStatus: true,
+    description: "Server report only. Player connections are not tested.",
   },
   {
     key: "website",
     name: "JackGPT Homepage",
     endpoint: "https://jackgpt.org",
     publicUrl: "https://jackgpt.org",
-    description: "Portfolio homepage is reachable.",
+    description: "Portfolio homepage response.",
   },
   {
     key: "external-watchdog",
     name: "JackGPT Public Status",
     endpoint: "https://status.jackgpt.org/health",
     publicUrl: "https://status.jackgpt.org",
-    description: "Cloudflare-hosted external watchdog is reachable.",
+    description: "External status monitor, not individual services.",
     readJsonStatus: true,
   },
 ];
@@ -122,50 +108,19 @@ function buildTimeoutSignal(ms) {
   };
 }
 
-async function readOfficeHealth(response) {
-  const unavailable = {
-    status: "offline",
-    accessMode: "Private",
-    description: "Private Office health could not be verified; owner sign-in required.",
-  };
-  if (response.redirected || response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return unavailable;
-
-  try {
-    const data = await response.json();
-    if (
-      data === null || typeof data !== "object" || Array.isArray(data) ||
-      data.service !== "office" || !["online", "degraded", "offline"].includes(data.status) ||
-      !["Private", "Public"].includes(data.accessMode === undefined ? "Private" : data.accessMode) ||
-      typeof data.description !== "string" || !data.description.trim() ||
-      typeof data.checkedAt !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(data.checkedAt)
-    ) return unavailable;
-
-    const checkedAt = Date.parse(data.checkedAt);
-    const age = Date.now() - checkedAt;
-    const [year, month, day] = data.checkedAt.slice(0, 10).split("-").map(Number);
-    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-    if (
-      !Number.isFinite(checkedAt) || age < -5_000 || age > 180_000 || day > daysInMonth ||
-      response.status !== (data.status === "online" ? 200 : 503)
-    ) return unavailable;
-
-    // Do not freshen old checks. Clamp small source-clock skew to receipt time.
-    return {
-      status: data.status,
-      accessMode: data.accessMode ?? "Private",
-      checkedAt: age < 0 ? new Date(Date.now()).toISOString() : data.checkedAt,
-      description: data.accessMode === "Public"
-        ? `Public Office health is ${data.status}; no sign-in required.`
-        : `Private Office health is ${data.status}; owner sign-in required.`,
-    };
-  } catch {
-    return unavailable;
-  }
+async function checkOfficePage(response) {
+  // The former Windows health relay is behind an unrelated access block.
+  if (response.status !== 200 || response.redirected ||
+      response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "text/html") return false;
+  return /<title>Codex Office<\/title>/i.test(await response.text());
 }
 
 async function checkTarget(target) {
-  if (target.key === "trade") return checkSitesBoundary(target.key);
+  if (target.key === "trade") {
+    const gate = await checkSitesBoundary(target.key);
+    // The expected 401 verifies the gate, never the private application.
+    return gate.status === "online" ? { ...gate, status: "protected" } : gate;
+  }
   if (target.maintenance) {
     return {
       ...target,
@@ -179,18 +134,20 @@ async function checkTarget(target) {
   const startedAt = Date.now();
   const { signal, clear } = buildTimeoutSignal(6500);
   const isOffice = target.key === "office";
+  const direct = isOffice || target.readJsonStatus;
 
   try {
     const fetchTarget = (method) =>
       fetch(target.endpoint, {
         method,
-        // workerd supports manual, not error; readOfficeHealth rejects all 3xx.
-        redirect: isOffice ? "manual" : "follow",
+        // workerd supports manual, not error; do not follow redirects for health probes.
+        redirect: "manual",
+        credentials: "omit",
         signal,
         // Avoid Request.cache, which throws on older Pages compatibility dates.
-        cf: isOffice ? { cacheTtlByStatus: { "100-599": -1 }, cacheEverything: false } : { cacheTtl: 20, cacheEverything: true },
+        cf: direct ? { cacheTtlByStatus: { "100-599": -1 }, cacheEverything: false } : { cacheTtl: 20, cacheEverything: true },
         headers: {
-          ...(isOffice ? { "cache-control": "no-cache, no-store", pragma: "no-cache" } : {}),
+          ...(direct ? { "cache-control": "no-cache, no-store", pragma: "no-cache" } : {}),
           accept: target.readJsonStatus || target.minResults ? "application/json" : "text/html,application/json;q=0.9,*/*;q=0.8",
           "user-agent": "jackgpt-status-probe",
         },
@@ -202,7 +159,7 @@ async function checkTarget(target) {
     if (preferredMethod === "HEAD") {
       try {
         response = await fetchTarget("HEAD");
-        if (!response.ok && [405, 403, 502, 503, 504].includes(response.status)) {
+        if (!response.ok && [405, 502, 503, 504].includes(response.status)) {
           response = await fetchTarget("GET");
         }
       } catch {
@@ -215,34 +172,39 @@ async function checkTarget(target) {
     const latencyMs = Date.now() - startedAt;
     const httpStatus = response.status;
     let status =
-      response.ok
+      response.ok && !response.redirected
         ? latencyMs > 2000
           ? "degraded"
           : "online"
         : "offline";
     let description = target.description;
     let checkedAt;
-    let officeAccessMode;
 
     if (isOffice) {
-      const health = await readOfficeHealth(response);
-      status = health.status;
-      description = health.description;
-      checkedAt = health.checkedAt;
-      officeAccessMode = health.accessMode;
+      if (!await checkOfficePage(response)) status = "offline";
     } else if (target.readJsonStatus) {
       try {
-        const data = await response.clone().json();
-        if (["online", "degraded", "offline"].includes(data.status)) {
-          status = data.status;
+        if (response.redirected || response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") throw Error();
+        const data = await response.json();
+        const state = ["pearl-desk", "external-watchdog"].includes(target.key) && data.status === "ok" ? "online" : data.status;
+        if (!["online", "degraded", "offline"].includes(state) ||
+            ![200, 503].includes(response.status) || (state === "online" && !response.ok)) throw Error();
+        if (target.key === "minecraft") {
+          const stamp = data.checkedAt;
+          if (typeof stamp !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(stamp)) throw Error();
+          const [year, month, day] = stamp.slice(0, 10).split("-").map(Number);
+          const now = Date.now();
+          const age = now - Date.parse(stamp);
+          if (!Number.isFinite(age) || day > new Date(Date.UTC(year, month, 0)).getUTCDate() ||
+              age < -5000 || age > 180000) throw Error();
+          checkedAt = new Date(Math.min(now, now - age)).toISOString();
         }
-        if (data.scanner) {
-          description = `Kalshi Climate Desk reports scanner ${data.scanner}; health endpoint is reachable.`;
-        } else if (typeof data.message === "string" && data.message.trim()) {
-          description = data.message.trim();
-        }
+        if (state !== "online") status = state;
+        if (target.key === "salad-compute-node" && state === "offline")
+          description = "No current worker confirmation. Dashboard availability is separate.";
       } catch {
-        status = response.ok ? status : "offline";
+        status = "offline";
+        description = "No valid current health report.";
       }
     }
 
@@ -250,7 +212,7 @@ async function checkTarget(target) {
       try {
         const data = await response.clone().json();
         const resultCount = Array.isArray(data.results) ? data.results.length : 0;
-        if (!response.ok) {
+        if (!response.ok || response.redirected) {
           status = "offline";
           description = "JackGPT Search functional probe failed.";
         } else if (resultCount < target.minResults) {
@@ -260,7 +222,7 @@ async function checkTarget(target) {
           description = `JackGPT Search returned ${resultCount} result(s).`;
         }
       } catch {
-        status = response.ok ? "degraded" : "offline";
+        status = "offline";
         description = "JackGPT Search functional probe did not return valid JSON.";
       }
     }
@@ -272,7 +234,6 @@ async function checkTarget(target) {
       latencyMs,
       description,
       checkedAt: checkedAt || new Date().toISOString(),
-      ...(isOffice ? { accessMode: officeAccessMode } : {}),
     };
   } catch (error) {
     return {

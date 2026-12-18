@@ -19,10 +19,10 @@ export default {
       const site = SITES_BOUNDARY_TARGETS.find((target) => target.endpoint === url);
       if (!site && fixture.op !== "summary") throw new Error("Unexpected outbound request.");
       if (!site) {
-        if (url === "https://moomoo.jackgpt.org/office/health") {
-          return Response.json({ service: "office", status: "online", checkedAt: new Date().toISOString(), description: "Office" });
+        if (url === "https://office.jackgpt.org/") {
+          return new Response("<title>Codex Office</title>", { headers: { "content-type": "text/html" } });
         }
-        return Response.json({ status: "online", results: [{}] });
+        return Response.json({ status: "online", results: [{}], checkedAt: new Date().toISOString() });
       }
       const current = fixture.op === "summary" ? fixture.sites[site.key] : fixture;
       if (current.throw) throw new Error("PRIVATE_SENTINEL");

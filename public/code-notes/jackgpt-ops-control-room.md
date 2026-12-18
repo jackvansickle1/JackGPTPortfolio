@@ -2,11 +2,11 @@
 
 JackGPT Ops Control Room is the private reliability layer behind the JackGPT portfolio. It is designed to make live recruiter demos less fragile by monitoring the ecosystem, alerting on repeated failures, and repairing predictable degraded states without exposing private infrastructure controls.
 
-The live control room is private at `ops.jackgpt.org` behind Cloudflare Access. This public note explains the architecture at a recruiter-safe level only.
+The live control room is private behind Cloudflare Access. This public note explains the architecture at a recruiter-safe level only.
 
 ## What It Monitors
 
-- Public endpoints such as the homepage, AI workspace, Image Gen, Search, Market Desk, Kalshi Climate Desk, Casino, Pearl Desk, Moomoo, Salad, Mesh, and Minecraft status.
+- Public endpoints such as the homepage, AI workspace, Image Gen, Search, Market Desk, Kalshi Climate Desk, Casino, Pearl public feeds, Salad worker reports, and Minecraft relay status. Moomoo and Mesh are private.
 - Internal health endpoints on Docker services.
 - Docker container state and healthcheck results.
 - Browser-render checks for blank pages, broken UI, framework overlays, and console errors.
@@ -52,7 +52,7 @@ This makes a failed demo easier to reason about: a public route failure, a conta
 
 ## Incident Memory
 
-Ops keeps a public-safe list of known failure classes and their recovery protocols. Current examples include Search degradation from unreliable upstream engines, image-generation slowness from GPU contention, Docker Desktop/WSL abrupt termination, Market Desk public-data fallback issues, Kalshi scanner heartbeat problems, and Ollama model slowness.
+Ops keeps a public-safe list of known failure classes and their recovery protocols. Historical examples include Search degradation from unreliable upstream engines, image-generation slowness from GPU contention, Docker Desktop/WSL abrupt termination, Market Desk public-data fallback issues, Kalshi scanner heartbeat problems, and Ollama model slowness.
 
 The goal is not just to restart services. The goal is to stop rediscovering the same root causes under demo pressure.
 
@@ -71,7 +71,7 @@ Examples of predictable repairs:
 - Search: enforce stable SearXNG defaults and restart/validate the service.
 - AI Workspace: restart OpenWebUI and Ollama.
 - Image Gen: restart the lightweight frontend, backend, and tunnel.
-- Market Desk, Casino, Pearl Desk, Temp, Moomoo, and Salad: restart or validate the relevant container or host-agent bridge.
+- Historical service recovery examples included container checks and host-agent validation. Retired workers are not public repair targets.
 - Tunnels: restart Cloudflare tunnel containers when public routing fails.
 
 ## Security Boundaries

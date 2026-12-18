@@ -29,8 +29,49 @@ function hasAny(text, words) {
   return words.some((word) => text.includes(word));
 }
 
+// Keep first-party product facts close to the links the visitor can actually use.
+// Leave open-ended requests and follow-ups to the contextual assistant.
+function projectGuide(question) {
+  const q = question.trim().toLowerCase();
+  if (/^(?:give me a 5-minute recruiter tour|walk me through the guided demo mode)[.!?]?$/.test(q) ||
+      /\b(?:where (?:do|should|can) i start|five.minute tour|5.minute tour)\b/.test(q)) {
+    return [
+      "Start with a task, then check how the system handled it.",
+      "1. In Market Desk, search WD (Walker & Dunlop). Compare the balance sheet with the research brief.",
+      "2. Sign up at app.jackgpt.org and ask JackGPT 4.0 for a short answer with a source. Check the citation.",
+      "3. Open the Ops case study and compare its monitoring design with the live service checks.",
+    ].join("\n");
+  }
+  if (/\b(?:app\.jackgpt\.org|ai workspace|jackgpt (?:3\.1|3\.8|4\.0)|openwebui)\b/.test(q) &&
+      /\b(?:model|default|version|try|sign up|signup|join|get started|access|use)\b/.test(q)) {
+    return "JackGPT 4.0 is the only model in the AI Workspace at app.jackgpt.org. Choose Sign up on the sign-in page for a new account.\nTry the Market Desk walkthrough, or enable Web Search and ask which planet is largest, citing NASA. Open the source to check the answer.";
+  }
+  if (q === "what is new in the jackgpt ecosystem?") {
+    return "JackGPT 4.0 now powers the AI Workspace at app.jackgpt.org. Try the six starter prompts, including a Market Desk walkthrough.\nThe homepage separates public availability from private access and worker telemetry. The Casino demo also checks blackjack stakes before dealing.";
+  }
+  if (q === "what should i inspect in market desk?" || q === "which demo best proves full-stack engineering?") {
+    return "Open market.jackgpt.org and search WD (Walker & Dunlop). Change the chart period, inspect the financial statements, and check the research brief against the numbers.\nThe React interface uses a FastAPI backend that combines delayed quotes, company filings and news. Look at how missing data is labeled. The rating is the demo's own, not analyst consensus or investment advice.";
+  }
+  if (q === "explain the architecture map.") return fallbackAnswer("architecture map");
+  if (/\b(?:moomoo|moo moo|opend|meshcentral|jackgpt mesh|salad|pearl|kalshi|minecraft)\b/.test(q) &&
+      !/\b(?:compare|versus|vs|both)\b/.test(q)) {
+    const topic = q.match(/\b(moomoo|moo moo|opend|meshcentral|jackgpt mesh|salad|pearl|kalshi|minecraft)\b/)[1];
+    return fallbackAnswer(topic);
+  }
+  return null;
+}
+
+function guideReply(question, answer) {
+  return Response.json({ app: "JackGPT Homepage Companion", source: "guide", question, answer,
+    generatedAt: new Date().toISOString() }, { headers: jsonHeaders });
+}
+
 function fallbackAnswer(question) {
   const text = question.toLowerCase();
+
+  if (hasAny(text, ["moomoo", "moo moo", "paper trader", "paper trading", "opend"])) {
+    return "The Moomoo paper runner was retired. Reports are private. The project case study covers the original scheduler, gateway and risk controls.";
+  }
 
   if (hasAny(text, ["5 minute", "five minute", "quick", "start", "first", "recommend", "where", "recruiter"])) {
     return [
@@ -40,22 +81,22 @@ function fallbackAnswer(question) {
       "3. Open JackGPT AI Workspace next. It proves self-hosted LLM operations, branded product polish, web search, image generation, and Docker/Cloudflare infrastructure.",
       "4. Use Image Gen, Search, Kalshi Climate Desk, Pearl Desk, and the Ops case study to show GPU services, utility tooling, automation operations, telemetry, and reliability work.",
       "5. Check status.jackgpt.org, project cards, the architecture map, blog posts, and GitHub. Those prove operations discipline and recruiter-safe code.",
-      "6. Moomoo, Salad, Mesh, Minecraft, and Casino are supporting examples. Casino is intentionally not the flagship path.",
+      "6. Read the Moomoo and Mesh case studies for historical context. Salad reports worker telemetry; Minecraft reports server status. Casino is a secondary demo.",
     ].join("\n");
   }
 
   if (hasAny(text, ["best project", "full-stack", "full stack", "strongest", "impressive", "prove", "skill"])) {
     return [
       "The strongest full-stack proof is Market Desk: it has a polished product UI, backend aggregation, health endpoints, external data fallbacks, AI-assisted analysis, and deployment through Docker/Cloudflare.",
-      "For AI platform and infrastructure depth, use JackGPT AI Workspace, Image Gen, Search, Mesh, Pearl Desk, and the Cloudflare/Docker pattern. For automation discipline, use Kalshi Climate Desk plus the Moomoo and Salad subdomain status monitors at a public-safe level. Casino is useful, but lighter.",
+      "For infrastructure, compare the JackGPT 4.0 workspace, Image Gen and Search. Kalshi and Pearl demonstrate public data coverage; Moomoo and Mesh are case studies only.",
     ].join("\n\n");
   }
 
   if (hasAny(text, ["public-safe", "public safe", "private", "secret", "safe to show", "valuable"])) {
     return [
-      "Public-safe surfaces: Market Desk, JackGPT AI Workspace signup flow, Image Gen, Search, Kalshi Climate Desk aggregates, Pearl Desk telemetry, Moomoo/Salad status monitors, homepage case studies, live status, selected GitHub repos, and Casino as a secondary demo.",
+      "Public examples include Market Desk, the JackGPT 4.0 workspace sign-in page, Image Gen, Search, Kalshi weather coverage, Pearl network feeds, and Casino.",
       "Restricted or intentionally redacted areas: secrets, credentials, tunnel tokens, private host paths, admin device controls, order IDs, profitable trading formulas, model weights, exact Kalshi/Moomoo trade details, and source screenshots that reveal valuable strategy code.",
-      "Kalshi, Moomoo, Salad, and Pearl expose only public-safe operational data; they do not expose private logs, local paths, account secrets, or strategy internals.",
+      "Moomoo reports, Mesh and Ops are private. Salad reports worker telemetry separately from website availability.",
     ].join("\n\n");
   }
 
@@ -102,10 +143,10 @@ function fallbackAnswer(question) {
     ].join("\n\n");
   }
 
-  if (hasAny(text, ["app", "chat", "jackgpt 3.1", "account", "sign", "openwebui", "workspace"])) {
+  if (hasAny(text, ["app", "chat", "jackgpt 4.0", "account", "sign", "openwebui", "workspace"])) {
     return [
       "app.jackgpt.org is the account-based JackGPT AI Workspace. Visitors can sign up from the sign-in page.",
-      "What to inspect: JackGPT 3.1 as the branded default assistant, web search, image generation, custom OpenWebUI theming, Docker/Ollama operations, and the fact that it is tied into the broader self-hosted ecosystem instead of being a generic chat page.",
+      "JackGPT 4.0 is the only workspace model. The interface combines local inference, web search, image generation and conversation history.",
     ].join("\n\n");
   }
 
@@ -130,46 +171,39 @@ function fallbackAnswer(question) {
 
   if (hasAny(text, ["pearl", "prl", "miner", "mining", "hashrate", "wallet", "gpu idle", "idle guard"])) {
     return [
-      "JackGPT Pearl Desk at pearl.jackgpt.org tracks PRL mining telemetry.",
-      "What to inspect: per-wallet worker state, active and rolling hashrate, hoverable hashrate timelines, pending and on-chain balances, USD conversion, hourly revenue estimates, source-health badges, and the GPU idle guard.",
-      "The engineering point is coordination: mining pauses when JackGPT needs the GPU for image generation or other heavy AI workloads, then resumes after the idle cooldown.",
+      "Pearl Desk at pearl.jackgpt.org shows public network feeds.",
+      "Inspect network and block data availability. A missing source can leave coverage incomplete.",
+      "Earlier wallet and GPU monitoring screenshots are historical, not current mining reports.",
     ].join("\n\n");
   }
 
   if (hasAny(text, ["kalshi", "climate", "temperature", "trade", "trading", "position", "orders", "exit"])) {
     return [
-      "Kalshi Climate Desk at kalshi.jackgpt.org is a public-safe operations dashboard for the temperature bot.",
-      "What to inspect: scanner state, heartbeat, bankroll curve, sanitized active exposure, city exposure, settled performance, operational timeline, and deterministic-exit health as a supporting subsystem.",
-      "It intentionally does not expose tickers, order IDs, prices, brackets, edges, model weights, logs, or private strategy logic.",
-    ].join("\n\n");
-  }
-
-  if (hasAny(text, ["moomoo", "moo moo", "paper trader", "paper trading", "opend"])) {
-    return [
-      "Moomoo Trading Bot Status is available at moomoo.jackgpt.org and represented in the homepage live-status section and project cards as a public-safe paper-trading automation monitor.",
-      "What to inspect: paper runner health, OpenD gateway reachability, scheduler state, heartbeat freshness, sanitized paper positions, and P/L summaries. It intentionally does not expose account IDs, raw order rows, signals, or strategy internals.",
+      "Kalshi Climate Desk at kalshi.jackgpt.org shows weather observations and market coverage by city.",
+      "Look for partial coverage and the freshness of the latest update.",
+      "Earlier automation screenshots are historical. The public check does not verify trading activity.",
     ].join("\n\n");
   }
 
   if (hasAny(text, ["salad", "compute node", "bowl", "workload"])) {
     return [
-      "Salad Compute Node is available at salad.jackgpt.org and represented as a host-compute operations monitor, not a flagship public app.",
-      "The workload is currently intentionally paused by the owner. The monitor treats that as healthy idle rather than a false outage, while retaining public-safe historical telemetry and host-level monitoring context.",
+      "The Salad page at salad.jackgpt.org reports Windows worker telemetry. Container jobs were retired.",
+      "An offline worker report does not mean the website is down or establish the state of other workloads.",
     ].join("\n\n");
   }
 
   if (hasAny(text, ["minecraft", "mc.jackgpt", "paper", "server"])) {
-    return "The Minecraft project is a Dockerized Paper server exposed through mc.jackgpt.org and represented honestly in live status. It is a service-health and infrastructure example rather than a web-app card with a public website link.";
+    return "Minecraft status comes from a timestamped relay. It does not verify a player connection.";
   }
 
   if (hasAny(text, ["mesh", "admin", "remote", "device"])) {
-    return "JackGPT Mesh demonstrates self-hosted remote-management infrastructure, but it is a private admin surface with public account creation disabled. Treat it as architecture, uptime, and themed infrastructure context rather than a public device-management demo.";
+    return "JackGPT Mesh is private. Its case study describes the original remote-management design, not a public demo.";
   }
 
   if (hasAny(text, ["docker", "cloudflare", "deploy", "infrastructure", "architecture", "how", "built"])) {
     return [
       "Architecture pattern: most services run in Docker or Docker Compose, publish a small health endpoint, and are routed through Cloudflare Tunnel on clean subdomains.",
-      "Ops is private at ops.jackgpt.org behind Cloudflare Access. status.jackgpt.org is the public Cloudflare Worker watchdog that checks reachability and synthetic journeys from outside the host.",
+      "Ops is private. Public checks are available at status.jackgpt.org.",
       "The homepage is the command center: it lists public endpoints, guided demo mode, project case studies, screenshots, architecture map, blog posts, live status, and GitHub. The design story is an operated ecosystem with monitoring, theming, restart policies, auto-repair hooks, external checks, and public-safe boundaries.",
     ].join("\n\n");
   }
@@ -179,8 +213,8 @@ function fallbackAnswer(question) {
     "1. Market Desk: best full-stack AI/finance product demo.",
     "2. JackGPT AI Workspace: self-hosted LLM operations, web search, image generation, and branded AI product polish.",
     "3. Image Gen and Search: fast self-hosted utility demos.",
-    "4. Kalshi Climate Desk and Pearl Desk: public-safe operations, automation monitoring, GPU scheduling, and mining telemetry.",
-    "5. Moomoo and Salad: host-level monitoring and public-safe automation status.",
+    "4. Kalshi Climate Desk and Pearl Desk: weather coverage and public network feeds.",
+    "5. Moomoo and Salad: historical monitoring design and the distinction between worker reports and page availability.",
     "6. Project cards, status, and GitHub: deeper case studies, uptime, and recruiter-safe code.",
     "7. Guided demo mode, architecture map, and blog posts: the self-serve explanation layer for recruiters.",
   ].join("\n");
@@ -233,7 +267,7 @@ export async function onRequestPost({ request }) {
     });
   }
 
-  const question = cleanText(body.question);
+  const question = cleanText(body?.question);
   if (!question) {
     return new Response(JSON.stringify({ detail: "Ask a question about JackGPT." }), {
       status: 400,
@@ -251,6 +285,8 @@ export async function onRequestPost({ request }) {
     );
   }
 
+  const direct = projectGuide(question);
+  if (direct) return guideReply(question, direct);
   const messages = Array.isArray(body.messages) ? body.messages.slice(-8) : [];
   const { signal, clear } = timeoutSignal(19000);
 
@@ -274,6 +310,19 @@ export async function onRequestPost({ request }) {
     }
 
     const data = await response.json();
+    if (typeof data?.answer !== "string" || !data.answer.trim()) {
+      return Response.json(fallbackPayload(question, "empty"), { headers: jsonHeaders });
+    }
+    if (/JackGPT 3\.(?:1|8)\b/i.test(data.answer)) {
+      return guideReply(question, fallbackAnswer("JackGPT 4.0"));
+    }
+    if (/\b(?:moomoo|mesh)\.jackgpt\.org\b/i.test(data.answer)) {
+      return guideReply(question, fallbackAnswer(question));
+    }
+    if (data.dependencies?.ollama?.status === "checking" ||
+        data.dependencies?.ollama?.message?.startsWith("Answered instantly")) {
+      return guideReply(question, data.answer);
+    }
     return new Response(JSON.stringify(data), {
       headers: jsonHeaders,
     });

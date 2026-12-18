@@ -173,34 +173,37 @@ test("sites-boundary: arbitrary target keys cannot issue requests", async () => 
   assert.deepEqual(result.calls, []);
 });
 
-test("sites-boundary: summary adds only Trade and preserves every legacy probe", async () => {
+test("sites-boundary: summary scopes Trade and excludes private admin and retired probes", async () => {
   const { row, calls } = await run({ op: "summary", sites: { trade: { body: TRADE } } });
-  assert.equal(row.services.length, 15);
-  assert.deepEqual(row.services.map(({ key }) => key), ["trade", "openwebui", "office", "images", "meshcentral", "jackgpt-search", "market-desk", "casino", "kalshi-temperature-bot", "pearl-desk", "moomoo-paper-trader", "salad-compute-node", "minecraft", "website", "external-watchdog"]);
+  assert.equal(row.services.length, 13);
+  assert.deepEqual(row.services.map(({ key }) => key), ["trade", "openwebui", "office", "images", "jackgpt-search", "market-desk", "casino", "kalshi-temperature-bot", "pearl-desk", "salad-compute-node", "minecraft", "website", "external-watchdog"]);
   for (const key of Object.keys(fixtures)) {
     const service = row.services.find((item) => item.key === key);
-    assert.equal(service.status, "online");
+    assert.equal(service.status, "protected");
     assert.equal(service.scope, "access boundary");
     assert.equal(service.applicationHealth, "unverified");
     const request = calls.find(({ url }) => url === urls[key]);
     assert.equal(request.options.method, "GET");
     assert.equal(request.options.redirect, "manual");
   }
-  assert.equal(row.services.find(({ key }) => key === "minecraft").status, "maintenance");
+  assert.equal(row.services.find(({ key }) => key === "minecraft").status, "online");
   assert.equal(row.services.find(({ key }) => key === "office").status, "online");
-  assert.equal(calls.length, 14);
+  assert.equal(calls.length, 13);
   const expected = [
     ["https://app.jackgpt.org/api/version", "HEAD"], ["https://images.jackgpt.org", "GET"],
-    ["https://mesh.jackgpt.org", "HEAD"], ["https://search.jackgpt.org/search?q=openai&categories=general&format=json", "GET"],
+    ["https://office.jackgpt.org/", "GET"], ["https://search.jackgpt.org/search?q=openai&categories=general&format=json", "GET"],
     ["https://market.jackgpt.org/health", "HEAD"], ["https://casino.jackgpt.org/health", "HEAD"],
     ["https://kalshi.jackgpt.org/health", "GET"], ["https://pearl.jackgpt.org/health", "GET"],
-    ["https://moomoo.jackgpt.org/health", "GET"], ["https://salad.jackgpt.org/health", "GET"],
+    ["https://market.jackgpt.org/api/minecraft/health", "GET"], ["https://salad.jackgpt.org/health", "GET"],
     ["https://jackgpt.org", "HEAD"], ["https://status.jackgpt.org/health", "GET"],
   ];
   for (const [url, method] of expected) {
     const request = calls.find((call) => call.url === url);
     assert.equal(request.options.method, method);
-    assert.equal(request.options.redirect, "follow");
-    assert.deepEqual(request.options.cf, { cacheTtl: 20, cacheEverything: true });
+    assert.equal(request.options.redirect, "manual");
+    const uncached = method === "GET" && (url.endsWith("/health") || url === "https://office.jackgpt.org/");
+    assert.deepEqual(request.options.cf, uncached
+      ? { cacheTtlByStatus: { "100-599": -1 }, cacheEverything: false }
+      : { cacheTtl: 20, cacheEverything: true });
   }
 });
